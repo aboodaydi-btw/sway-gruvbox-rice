@@ -1,0 +1,87 @@
+font pango:JetBrains Mono, Noto Sans Arabic 10
+
+# ==========================================
+# Sway Core Configuration
+# ==========================================
+
+# --- GLOBAL VARIABLES ---
+set $mod Mod4
+set $terminal foot
+set $fileManager nemo
+set $menu wofi --show drun
+
+# --- XWAYLAND SUPPORT ---
+# Must be at top level to ensure X11 apps like Discord work seamlessly
+
+# --- PIPEWIRE & AUDIO INIT ---
+exec pipewire
+exec wait 2
+exec wireplumber
+exec wait 2
+exec pipewire-pulse
+
+# --- AUTOSTART ---
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+exec mako
+exec waybar
+exec awww-daemon &
+exec awww img ~/Pictures/Wallpapers/minimal.jpeg
+exec blueman-applet &
+exec waybar -c ~/.config/waybar/hot-edge.jsonc
+
+# --- CORE KEYBINDS ---
+bindsym $mod+Return exec $terminal
+bindsym $mod+q kill
+bindsym $mod+e exec $fileManager
+bindsym $mod+v floating toggle
+bindsym $mod+Tab exec $menu
+
+# Screenshot Region to Clipboard
+bindsym Home exec grim -g "$(slurp)" - | wl-copy
+
+# Power Action Shortcut (Exit Sway)
+bindsym $mod+m exec swaymsg exit
+
+# Physical hotkey manual fallback override (SUPER + A)
+bindsym $mod+a exec "pkill -f 'waybar -c '$HOME'/.config/waybar/sidebar.jsonc' || waybar -c ~/.config/waybar/sidebar.jsonc -s ~/.config/waybar/style.css"
+
+# --- WORKSPACE NAV & MANAGEMENT ---
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+
+# Mouse Scroll Workspace Navigation
+bindsym $mod+button4 workspace prev
+bindsym $mod+button5 workspace next
+
+# --- WINDOW LOOK & FEEL ---
+default_border pixel 2
+default_floating_border pixel 2
+hide_edge_borders smart
+
+# HOVER SIDEBAR WINDOW RULES
+for_window [app_id="waybar" title="hypr-sidebar"] floating enable, sticky enable
+for_window [app_id="waybar" title="sidebar-trigger"] floating enable, sticky enable
+
+
+# --- APP OPACITY RULES ---
+# Set opacity for Brave (SwayFX automatically blurs transparent windows behind it)
+for_window [app_id="brave-browser"] opacity 0.85
